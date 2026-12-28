@@ -1,0 +1,17 @@
+name: jar
+on: [push, workflow_dispatch]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - run: unzip -o simplexray-26.3-source.zip && cd simplexray && bash gradlew build
+      - run: gh release create "build-$GITHUB_RUN_NUMBER" simplexray/build/libs/*.jar --title "Simple X-Ray" --notes "Built by Actions"
+        env:
+          GH_TOKEN: ${{ github.token }}
